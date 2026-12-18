@@ -26,9 +26,10 @@ export default function Dashboard() {
   const [editing, setEditing] = useState<PantryItem | null | undefined>(undefined);
   const [mobileFilters, setMobileFilters] = useState(false);
   const [removing, setRemoving] = useState<PantryItem | null>(null);
+  const [restoring, setRestoring] = useState<string | null>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  useEffect(() => { if (removing) cancelRef.current?.focus(); }, [removing]);
+  useEffect(() => { if (removing || restoring) cancelRef.current?.focus(); }, [removing, restoring]);
 
   const filtered = useMemo(() => items.filter((item) => {
     const cue = dateCue(item).tone;
@@ -50,7 +51,14 @@ export default function Dashboard() {
     returnFocus.current = document.activeElement as HTMLElement | null;
     setRemoving(item);
   };
-  const closeRemove = () => { setRemoving(null); returnFocus.current?.focus?.(); };
+  const closeRemove = () => { setRemoving(null); setRestoring(null); returnFocus.current?.focus?.(); };
+  const confirmRestore = () => {
+    const text = restoring; if (text === null) return;
+    setRestoring(null);
+    const result = importBackup(text);
+    if (!result) { toast({ title: 'That file is not a PantryPal backup', variant: 'destructive' }); return; }
+    setItems(readPantry()); toast({ title: `Restored ${result.items} pantry ${result.items === 1 ? 'item' : 'items'} and ${result.shopping} shopping ${result.shopping === 1 ? 'item' : 'items'}` });
+  };
   const confirmRemove = () => {
     const item = removing; if (!item) return;
     updateItems(items.filter((i) => i.id !== item.id));
@@ -65,10 +73,8 @@ export default function Dashboard() {
   const restore = (file: File | undefined) => {
     if (!file) return;
     file.text().then((text) => {
-      if (!window.confirm('Restoring replaces what is saved on this device with the backup. Continue?')) return;
-      const result = importBackup(text);
-      if (!result) { toast({ title: 'That file is not a PantryPal backup', variant: 'destructive' }); return; }
-      setItems(readPantry()); toast({ title: `Restored ${result.items} pantry ${result.items === 1 ? 'item' : 'items'} and ${result.shopping} shopping ${result.shopping === 1 ? 'item' : 'items'}` });
+      returnFocus.current = document.activeElement as HTMLElement | null;
+      setRestoring(text);
     });
   };
   const resetFilters = () => { setQuery(''); setCategory('All categories'); setLocation('All locations'); setDateType('all'); setStatus('all'); };
@@ -136,6 +142,16 @@ export default function Dashboard() {
       </Link>
     </nav>
     {editing !== undefined && <PantryForm item={editing} onClose={() => setEditing(undefined)} onSave={handleSave} />}
+    {restoring !== null && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) closeRemove(); }}>
+      <section className="form-dialog confirm-dialog page-enter" role="alertdialog" aria-modal="true" aria-labelledby="restore-title" aria-describedby="restore-desc" onKeyDown={(e) => {
+        if (e.key === 'Escape') closeRemove();
+        if (e.key === 'Tab') { const b = Array.from(e.currentTarget.querySelectorAll('button')); const i = b.indexOf(document.activeElement as HTMLButtonElement); const n = e.shiftKey ? (i <= 0 ? b.length - 1 : i - 1) : (i + 1) % b.length; e.preventDefault(); b[n].focus(); }
+      }}>
+        <h2 id="restore-title">Replace your pantry with this backup?</h2>
+        <p id="restore-desc">What is saved on this device will be replaced by the backup file.</p>
+        <div className="dialog-actions"><button type="button" ref={cancelRef} className="button button-quiet" onClick={closeRemove} data-testid="button-cancel-restore">Cancel</button><button type="button" className="button button-danger" onClick={confirmRestore} data-testid="button-confirm-restore">Replace</button></div>
+      </section>
+    </div>}
     {removing && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) closeRemove(); }}>
       <section className="form-dialog confirm-dialog page-enter" role="alertdialog" aria-modal="true" aria-labelledby="remove-title" aria-describedby="remove-desc" onKeyDown={(e) => {
         if (e.key === 'Escape') closeRemove();
