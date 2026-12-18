@@ -488,7 +488,7 @@
   .select-filter select { width: 100%; min-height: 44px; }
   .clear-filter { min-height: 44px; justify-self: start; }
   .table-head { display: none; }
-  .inventory-row { position: relative; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 4px 8px; min-height: 68px; padding: 8px 104px 8px 10px; }
+  .inventory-row { position: relative; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 4px 8px; min-height: 68px; padding: 8px 142px 8px 10px; }
   .item-main { grid-column: 1; grid-row: 1; gap: 8px; align-self: end; }
   .item-glyph { width: 30px; height: 30px; }
   .item-copy { gap: 3px; }
@@ -537,7 +537,7 @@
   .overview-title { gap: 9px; }
   .item-total { padding-left: 8px; }
   .summary-chip { padding: 8px 7px; gap: 6px; font-size: 12px; }
-  .inventory-row { padding-right: 96px; }
+  .inventory-row { padding-right: 126px; }
   .row-actions { right: 2px; }
   .row-actions .icon-button { width: 40px; }
   .preview-link { align-items: flex-start; flex-direction: column; }
@@ -667,3 +667,112 @@
 .shop-list li.done label { text-decoration: line-through; color: #8a948c; }
 
 .brand-mark { min-height: 44px; }
+.backup-actions .clear-filter{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+
+/* Refresh 18.12: softer shapes, clearer mobile layout, small interactions */
+.demo-notice{border-radius:12px;font-size:13px;align-items:center}
+.demo-dot{margin-top:0;box-shadow:0 0 0 4px #3f6b5426}
+.summary-chip{border-radius:999px;font-size:13px;padding:8px 14px}
+.summary-chip:active,.button:active{transform:scale(.97)}
+.button,.summary-chip{transition:background .16s,border-color .16s,transform .12s,box-shadow .16s}
+.button-primary{border-radius:10px;box-shadow:0 1px 2px #244b3b33}
+.button-primary:hover{box-shadow:0 4px 12px #244b3b33}
+.inventory-panel{border-radius:16px;box-shadow:0 1px 2px #0000000a,0 8px 24px #244b3b0d}
+.searchbox,.select-filter select,.button-filter{border-radius:10px}
+.empty-state{padding:60px 20px}
+.empty-icon{width:60px;height:60px;box-shadow:0 0 0 10px #eef0e880}
+.empty-state p{font-size:14px;max-width:30ch}
+.eyebrow{letter-spacing:.14em}
+:where(button,a,input,select,textarea):focus-visible{outline:2px solid #3f6b54;outline-offset:2px}
+@media (max-width:640px){
+  .demo-notice{flex-wrap:wrap;gap:6px 9px;padding:11px 14px}
+  .demo-notice>span:nth-child(2){flex:1 1 0;min-width:0}
+  .demo-notice a{flex-basis:100%;justify-content:flex-end;min-height:36px}
+  .toolbar .button-filter{margin-left:0;flex:1 1 0}
+  .toolbar .add-button{flex:1 1 0;justify-content:center}
+  .summary-chips{flex-wrap:wrap}
+  .empty-state{padding:44px 16px 36px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* row layout on phones 18.12: pill in its own line under the name, one date line */
+@media (max-width:640px){
+  .inventory-row{grid-template-rows:auto auto auto}
+  .item-main{grid-area:1/1/2/3}
+  .date-type{grid-area:2/1;justify-self:start;margin-left:38px}
+  .item-location{grid-area:3/1;margin-left:38px}
+  .item-date{grid-area:2/2/4/3;align-self:center;gap:2px}
+  .date-cue.none{display:none}
+  .label-pill{border-radius:6px;font-size:10px}
+}
+.date-cue.none{display:none}
+
+/* dark theme 18.12: follows the system setting only */
+@media (prefers-color-scheme:dark){
+:root{color-scheme:dark}
+body,.app-shell,.auth-page{color:#e8efe9;background:#131a18}
+.topbar,.auth-top{border-bottom-color:#2a3732}
+.brand-mark,.demo-notice strong,.demo-notice a,.summary-chip b,.searchbox input,.field input,.field select,.field textarea,.mobile-nav-item.is-current,.mobile-nav-add{color:#e8efe9}
+.brand-icon,.mobile-nav-add-icon{color:#fff;background:#2f7a5a}
+.brand-light,.account-link,.clear-filter,.auth-switch a,.preview-link a{color:#86cfa8}
+.welcome-band,.auth-aside{background:#1b3a2e;color:#e8efe9}
+.eyebrow,.overview-title .eyebrow,.item-total,.item-copy span,.item-location,.date-cue,.table-footer,.empty-state p,.page-footer,.mobile-nav-item,.auth-switch,.auth-privacy,.use-first p,.use-first li span,.shop-hint,.shop-empty,.demo-notice{color:#a9b8ae}
+.welcome-band .eyebrow{color:#bbd0bf}
+.demo-notice{background:#1a2420}
+.demo-dot{background:#86cfa8;box-shadow:0 0 0 4px #86cfa826}
+.item-total{border-left-color:#33423c}
+.summary-chip,.button-filter,.button-quiet{color:#c9d6cd;background:#1a2320;border-color:#33423c}
+.summary-chip:hover,.summary-chip.selected,.filter-active,.button-filter:hover,.button-quiet:hover{background:#24332d;border-color:#4d6b5d}
+.chip-arrow{color:#8fa398}
+.status-dot{background:#8fa398}
+.soon-dot,.date-cue.soon .status-dot{background:#e0a867}
+.passed-dot,.date-cue.passed .status-dot{background:#e08f82}
+.inventory-panel,.form-dialog,.dialog-actions,.mobile-nav{background:#1a2320;border-color:#2c3a35}
+.inventory-panel{box-shadow:0 1px 2px #0006,0 8px 24px #0004}
+.form-dialog{box-shadow:0 22px 65px #000a}
+.mobile-nav{background:#1a2320f7;border-top-color:#2c3a35;box-shadow:0 -5px 18px #0006}
+.modal-backdrop{background:#0a0f0dbf}
+.searchbox,.field input,.field select,.field textarea,.shop-add input,.use-first{color:#e8efe9;background:#121917;border-color:#6f8a7c}
+.searchbox{color:#a9b8ae}
+.searchbox input::placeholder,.field input::placeholder,.field textarea::placeholder{color:#8fa398}
+.searchbox kbd{color:#a9b8ae;border-color:#3a4a43}
+.select-filter select{color:#c9d6cd;background-color:#1a2320;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a9b8ae' stroke-width='1.5'/%3E%3C/svg%3E");border-color:#33423c}
+.field{color:#c9d6cd}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#86cfa8;box-shadow:0 0 0 2px #86cfa840}
+.optional{color:#8fa398}
+.button-primary{color:#fff;background:#2f7a5a;box-shadow:0 1px 2px #0006}
+.button-primary:hover{background:#2a6b4f;box-shadow:0 4px 12px #0006}
+.table-head{color:#a9b8ae;background:#1e2926;border-color:#2c3a35}
+.inventory-row{border-bottom-color:#26332e}
+.inventory-row:hover{background:#202b27}
+.item-glyph{color:#86cfa8;background:#24332d}
+.item-copy i,.footer-separator{color:#5b6d65}
+.item-location svg{color:#8fa398}
+.label-pill.use-by{color:#e6c39a;background:#3a2f22}
+.label-pill.best-before{color:#a6dcbd;background:#23382e}
+.date-cue.soon{color:#e0a867}
+.date-cue.passed{color:#e8998c}
+.icon-button{color:#a9b8ae}
+.icon-button:hover{color:#e8efe9;background:#2a3833}
+.delete-button:hover{color:#f0a89c;background:#3a2622}
+.empty-icon{color:#86cfa8;background:#24332d;box-shadow:0 0 0 10px #24332d80}
+.back-link,.auth-heading>p:last-child,.preview-link{color:#a9b8ae}
+.input-with-icon>svg{color:#8fa398}
+.preview-link{border-top-color:#2c3a35}
+.auth-message{color:#c9e3d3;background:#22332b;border-left-color:#86cfa8}
+.shop-list li{border-bottom-color:#2c3a35}
+.shop-list li.done label{color:#8fa398}
+:where(button,a,input,select,textarea):focus-visible{outline-color:#86cfa8}
+}
+
+/* Remove dialog (replaces the native confirm) */
+.confirm-dialog{width:min(100%,400px);padding:22px 24px 20px}
+.confirm-dialog h2{font-family:var(--app-font-serif);font-weight:500;font-size:21px;margin:0 0 6px}
+.confirm-dialog p{margin:0 0 16px;font-size:14px;color:#566459}
+.button-danger{color:#fff;background:#975e52}
+.button-danger:hover{background:#80493e}
+@media (prefers-color-scheme:dark){.confirm-dialog p{color:#a9b8ae}.button-danger{background:#b4574a}.button-danger:hover{background:#9c4a3e}}
+@media (prefers-color-scheme:dark){
+  li[data-swipe-direction]{background:#1a2320!important;color:#e8efe9!important;border-color:#33423c!important}
+  li[data-swipe-direction] button{color:#e8efe9!important;border-color:#6f8a7c!important;background:transparent!important}
+  li[data-swipe-direction] button:hover{background:#24332d!important}
+}

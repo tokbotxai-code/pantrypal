@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { ShoppingCart, Download, Upload, Plus, Search, SlidersHorizontal, MapPin, Pencil, Trash2, PackageOpen, CalendarDays, ChevronDown, Leaf, House, ShoppingBasket } from 'lucide-react';
 import { Brand } from '../components/Brand';
 import { PantryForm } from '../components/PantryForm';
 import { addToShopping, compareItems, daysUntil, displayDate, exportBackup, importBackup, readPantry, savePantry, type PantryItem } from '../data/pantry';
 import { toast } from '@/hooks/use-toast';
+import { ToastAction } from '@/components/ui/toast';
 
 type StatusFilter = 'all' | 'approaching' | 'passed';
 function dateCue(item: PantryItem) {
@@ -24,6 +25,10 @@ export default function Dashboard() {
   const [status, setStatus] = useState<StatusFilter>('all');
   const [editing, setEditing] = useState<PantryItem | null | undefined>(undefined);
   const [mobileFilters, setMobileFilters] = useState(false);
+  const [removing, setRemoving] = useState<PantryItem | null>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  useEffect(() => { if (removing) cancelRef.current?.focus(); }, [removing]);
 
   const filtered = useMemo(() => items.filter((item) => {
     const cue = dateCue(item).tone;
@@ -42,7 +47,15 @@ export default function Dashboard() {
     setEditing(undefined);
   };
   const remove = (item: PantryItem) => {
-    if (window.confirm(`Remove ${item.name} from your pantry?`)) updateItems(items.filter((i) => i.id !== item.id));
+    returnFocus.current = document.activeElement as HTMLElement | null;
+    setRemoving(item);
+  };
+  const closeRemove = () => { setRemoving(null); returnFocus.current?.focus?.(); };
+  const confirmRemove = () => {
+    const item = removing; if (!item) return;
+    updateItems(items.filter((i) => i.id !== item.id));
+    setRemoving(null);
+    toast({ title: `${item.name} removed`, duration: 5000, action: <ToastAction altText={`Undo removing ${item.name}`} onClick={() => { const next = [item, ...readPantry().filter((i) => i.id !== item.id)]; setItems(next); savePantry(next); }}>Undo</ToastAction> });
   };
   const toShopping = (item: PantryItem) => toast({ title: addToShopping(item.name) ? `${item.name} added to your shopping list` : `${item.name} is already on your shopping list` });
   const backup = () => {
@@ -123,5 +136,15 @@ export default function Dashboard() {
       </Link>
     </nav>
     {editing !== undefined && <PantryForm item={editing} onClose={() => setEditing(undefined)} onSave={handleSave} />}
+    {removing && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) closeRemove(); }}>
+      <section className="form-dialog confirm-dialog page-enter" role="alertdialog" aria-modal="true" aria-labelledby="remove-title" aria-describedby="remove-desc" onKeyDown={(e) => {
+        if (e.key === 'Escape') closeRemove();
+        if (e.key === 'Tab') { const b = Array.from(e.currentTarget.querySelectorAll('button')); const i = b.indexOf(document.activeElement as HTMLButtonElement); const n = e.shiftKey ? (i <= 0 ? b.length - 1 : i - 1) : (i + 1) % b.length; e.preventDefault(); b[n].focus(); }
+      }}>
+        <h2 id="remove-title">Remove {removing.name}?</h2>
+        <p id="remove-desc">It will leave your pantry. You can undo for a few seconds.</p>
+        <div className="dialog-actions"><button type="button" ref={cancelRef} className="button button-quiet" onClick={closeRemove} data-testid="button-cancel-remove">Cancel</button><button type="button" className="button button-danger" onClick={confirmRemove} data-testid="button-confirm-remove">Remove</button></div>
+      </section>
+    </div>}
   </main>;
 }
